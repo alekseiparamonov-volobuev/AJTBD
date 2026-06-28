@@ -1,3 +1,38 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+> **Dual-purpose file.** The section below (`# Next Move Theory — rules for your AI agent` onward) is also the *distributed product*: `install.sh` reads it verbatim and injects it into user projects between `<!-- Next-Move-Theory-Rules:start/end -->` markers. Changes here propagate to every project that runs the installer.
+
+## Working on this repository
+
+No build system, no tests, no linter — this is a pure-markdown + shell-script repo.
+
+### File sync requirement
+
+`CLAUDE.md` and `AGENTS.md` must remain **byte-for-byte identical** at all times. The installer reads both files from the source repo. After any edit to one, apply the same change to the other.
+
+### Skills architecture
+
+Each skill lives in `Skills/<name>/SKILL.md`. There are two kinds:
+
+- **Producer skills** (`market-research`, `craft-value-proposition`, `product-requirements`, `craft-go-to-market`) — output a single file artifact. Every producer skill must implement both `Skills/PRODUCER-CONTRACT.md` (intake, hypothesis treatment, validation-debt display, output path, deep-mode QA) and `Skills/READABILITY-CONTRACT.md` (3-layer output gate). Read those contracts before editing or adding a producer skill.
+- **Advisor skills** (`ask-nmt`, `diagnose`) — conversational, write no file by default. Self-contained; they reference the contracts only where noted inline.
+
+`Skills/` also contains `references/` subdirectories in some skills — these hold canon excerpts or worked examples that the skill reads at runtime.
+
+The installer copies the entire `Skills/` directory into both `.claude/skills/` and `.codex/skills/` in the user's project.
+
+### Canon architecture
+
+Methodology files live in `Next-Move-Theory-Canon/<domain>/<file>.md`. Skills read canon at runtime using the relative path `Next-Move-Theory-Canon/...` from the project root — this path must be preserved exactly. The public canon covers six domains: `Advanced-Jobs-To-Be-Done/`, `Next-Move-Theory/`, `ABCDX-Segmentation/`, `Riskiest-Assumption-Test/`, `Algorithms/`, `HowTos/`.
+
+### Installer
+
+`install.sh` is idempotent — safe to re-run. It: copies `Next-Move-Theory-Canon/` to the target root; copies `Skills/` contents into `.claude/skills/` and `.codex/skills/`; injects the CLAUDE.md/AGENTS.md content between markers; copies `README.md` as `NextMoveTheory-README.md`. When run from inside a clone with no `--target`, it defaults to the parent directory (so skills land in the project, not inside the clone) and then removes the clone folder unless `--keep-clone` is passed.
+
+---
+
 # Next Move Theory — rules for your AI agent
 
 Drop this file into your project as `CLAUDE.md` (Claude Code) or `AGENTS.md` (Codex and most other agents), or paste its contents into the one you already have. It teaches your agent to do product work with **Advanced Jobs To Be Done (AJTBD)** and **Next Move Theory** — Ivan Zamesin's methodology — instead of the generic, often-wrong version of Jobs To Be Done that lives in training data.
